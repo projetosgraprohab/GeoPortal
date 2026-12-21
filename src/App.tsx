@@ -1121,33 +1121,39 @@ export default function App() {
   };
 
   const handleDuplicateLayer = (id: string) => {
-    const orig = layers.find(l => l.id === id);
+    const sourceLayers = isGestorRef.current ? layers : currentModeLayers;
+    const orig = sourceLayers.find(l => l.id === id);
     if (!orig) return;
     const duplicated: GisLayer = {
       ...orig,
-      id: 'layer_' + Date.now(),
+      id: 'layer_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
       name: `${orig.name} (Cópia)`,
       createdAt: Date.now()
     };
-    setLayers(prev => {
-      const updated = [duplicated, ...prev];
-      persistLayers(updated);
-      return updated;
-    });
+    if (isGestorRef.current) {
+      setLayers(prev => {
+        const updated = [duplicated, ...prev];
+        persistLayers(updated);
+        return updated;
+      });
+    }
     setPublishedLayers(prev => [duplicated, ...prev]);
     setActiveLayerId(duplicated.id);
     showToast(`Camada duplicada: ${duplicated.name}`);
   };
 
   const handleDeleteLayer = (id: string) => {
-    setLayers(prev => {
-      const updated = prev.filter(l => l.id !== id);
-      persistLayers(updated);
-      return updated;
-    });
+    if (isGestorRef.current) {
+      setLayers(prev => {
+        const updated = prev.filter(l => l.id !== id);
+        persistLayers(updated);
+        return updated;
+      });
+    }
     setPublishedLayers(prev => prev.filter(l => l.id !== id));
     if (activeLayerId === id) {
-      setActiveLayerId(layers.filter(l => l.id !== id)[0]?.id || null);
+      const remaining = (isGestorRef.current ? layers : currentModeLayers).filter(l => l.id !== id);
+      setActiveLayerId(remaining[0]?.id || null);
     }
     showToast('Camada removida com sucesso.');
   };
@@ -1792,6 +1798,7 @@ export default function App() {
   const handleAddWebLayer = useCallback((newLayer: GisLayer) => {
     const layerWithOverlay: GisLayer = {
       ...newLayer,
+      isWebAdded: true,
       ignoreGlobalFilter: newLayer.ignoreGlobalFilter !== undefined ? newLayer.ignoreGlobalFilter : true
     };
     if (isGestorRef.current) {
