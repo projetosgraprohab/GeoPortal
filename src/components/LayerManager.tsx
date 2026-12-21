@@ -518,26 +518,48 @@ export const LayerManager: React.FC<LayerManagerProps> = ({
                           </button>
                         </>
                       )}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleProtectedAction(() => onDuplicateLayer(layer.id));
-                        }}
-                        className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 rounded-md transition-colors"
-                        title={appMode === 'gestor' ? "Duplicar camada" : "Requer senha de gestor"}
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleProtectedAction(() => onDeleteLayer(layer.id));
-                        }}
-                        className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors"
-                        title={appMode === 'gestor' ? "Excluir camada" : "Requer senha de gestor"}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+                      {(() => {
+                        const canPublicModifyWebLayer = Boolean(
+                          layer.isWebAdded ||
+                          layer.isServiceLayer ||
+                          layer.serviceType === 'wms' ||
+                          layer.serviceType === 'xyz' ||
+                          layer.serviceType === 'geojson'
+                        );
+                        const canDirectDuplicateOrDelete = appMode === 'gestor' || canPublicModifyWebLayer;
+                        return (
+                          <>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (canDirectDuplicateOrDelete) {
+                                  onDuplicateLayer(layer.id);
+                                } else {
+                                  handleProtectedAction(() => onDuplicateLayer(layer.id));
+                                }
+                              }}
+                              className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 rounded-md transition-colors"
+                              title={canDirectDuplicateOrDelete ? "Duplicar camada" : "Requer senha de gestor"}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (canDirectDuplicateOrDelete) {
+                                  onDeleteLayer(layer.id);
+                                } else {
+                                  handleProtectedAction(() => onDeleteLayer(layer.id));
+                                }
+                              }}
+                              className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors"
+                              title={canDirectDuplicateOrDelete ? "Excluir camada" : "Requer senha de gestor"}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
