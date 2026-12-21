@@ -129,6 +129,7 @@ export interface GisLayer {
   ignoreGlobalFilter?: boolean;
   serviceType?: 'wms' | 'xyz' | 'geojson';
   isServiceLayer?: boolean;
+  isWebAdded?: boolean;
   url?: string;
   wmsConfig?: {
     url: string;
