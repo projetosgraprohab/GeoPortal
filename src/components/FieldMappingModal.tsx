@@ -14,7 +14,6 @@ interface FieldMappingModalProps {
 const KNOWN_SYNONYMS: Record<string, string[]> = {
   'PROTOCOLO': ['protocolo', 'nu_protocolo', 'num_protocolo', 'n_protocolo', 'nr_protocolo', 'protocolo_num', 'processo'],
   'EXPEDIENTE DISPENSA': ['expediente', 'dispensa', 'expediente_dispensa', 'nu_dispensa', 'num_dispensa', 'processo_dispensa', 'expediente_num'],
-  'MUNICIPIO': ['municipio', 'cidade', 'nm_municipio', 'nome_municipio', 'cd_municipio', 'nome_cidade', 'municipio_nome'],
   'PROPRIETARIO': ['proprietario', 'proprietaria', 'empreendedor', 'interessado', 'requerente', 'dono', 'empresa', 'nome_proprietario'],
   'NOME DO EMPREENDIMENTO': ['empreendimento', 'nome_empreendimento', 'nome_do_empreendimento', 'denominacao', 'local', 'titulo', 'nome_emp'],
   'SITUAÇÃO': ['situacao', 'status', 'fase', 'situacao_processo', 'estado', 'parecer'],
@@ -35,6 +34,11 @@ function normalizeForComparison(str: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]/g, '');
+}
+
+function isManualMunicipioField(key: string): boolean {
+  const clean = normalizeForComparison(key);
+  return clean === 'municipio' || clean === 'municipios' || clean === 'nomedomunicipio';
 }
 
 export const FieldMappingModal: React.FC<FieldMappingModalProps> = ({
@@ -60,6 +64,13 @@ export const FieldMappingModal: React.FC<FieldMappingModalProps> = ({
 
     activeStandardSchema.forEach(stdProp => {
       const stdKey = stdProp.key;
+
+      // Campo de Município deve sempre iniciar em branco para seleção manual obrigatória
+      if (isManualMunicipioField(stdKey)) {
+        initialMapping[stdKey] = '';
+        return;
+      }
+
       const cleanStd = normalizeForComparison(stdKey);
 
       // 1. Exact match
@@ -97,7 +108,7 @@ export const FieldMappingModal: React.FC<FieldMappingModalProps> = ({
     });
 
     setMapping(initialMapping);
-  }, [layer, newSchema, explicitStandardSchema]);
+  }, [layer.id, newSchema, explicitStandardSchema]);
 
   const handleSelectChange = (stdKey: string, sourceKey: string) => {
     setMapping(prev => ({ ...prev, [stdKey]: sourceKey }));
@@ -190,12 +201,23 @@ export const FieldMappingModal: React.FC<FieldMappingModalProps> = ({
                             : 'border-slate-300 bg-slate-50/60 text-slate-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-100'
                         }`}
                       >
-                        <option value="">-- Não vincular (Deixar campo vazio no padrão) --</option>
-                        {newSchema.map(newProp => (
-                          <option key={newProp.key} value={newProp.key}>
-                            {newProp.key}
-                          </option>
-                        ))}
+                        <option value="">
+                          {isManualMunicipioField(stdProp.key)
+                            ? '-- Selecione manualmente a coluna de Município --'
+                            : '-- Não vincular (Deixar campo vazio no padrão) --'}
+                        </option>
+                        {newSchema.map(newProp => {
+                          const firstSample = newProp.sampleValues?.find(
+                            v => v !== null && v !== undefined && String(v).trim() !== ''
+                          );
+                          const rawSample = firstSample !== undefined ? String(firstSample).trim() : '';
+                          const shortSample = rawSample.length > 28 ? `${rawSample.slice(0, 28)}…` : rawSample;
+                          return (
+                            <option key={newProp.key} value={newProp.key}>
+                              {shortSample ? `${newProp.key} (ex: ${shortSample})` : newProp.key}
+                            </option>
+                          );
+                        })}
                       </select>
                     </div>
                   </div>
