@@ -175,6 +175,8 @@ const MapComponentBase: React.FC<MapComponentProps> = ({
   const vectorLayersRef = useRef<Map<string, L.GeoJSON>>(new Map());
   const serviceLayersRef = useRef<Map<string, L.TileLayer>>(new Map());
   const layerSignaturesRef = useRef<Map<string, string>>(new Map());
+  const layerDataVersionMapRef = useRef<WeakMap<object, number>>(new WeakMap());
+  const layerDataVersionCounterRef = useRef<number>(0);
   const prevLayerOrderRef = useRef<string>('');
   const canvasRendererRef = useRef<L.Canvas | null>(null);
   const highlightLayerRef = useRef<L.GeoJSON | null>(null);
@@ -585,6 +587,18 @@ const MapComponentBase: React.FC<MapComponentProps> = ({
 
   // Compute unique signature of layer state to avoid unnecessary layer destruction
   const getLayerSignature = useCallback((l: GisLayer): string => {
+    let dataVersion = 0;
+    if (l.data && typeof l.data === 'object') {
+      const existingVersion = layerDataVersionMapRef.current.get(l.data);
+      if (existingVersion !== undefined) {
+        dataVersion = existingVersion;
+      } else {
+        layerDataVersionCounterRef.current += 1;
+        dataVersion = layerDataVersionCounterRef.current;
+        layerDataVersionMapRef.current.set(l.data, dataVersion);
+      }
+    }
+
     return [
       appMode,
       l.id,
@@ -593,6 +607,7 @@ const MapComponentBase: React.FC<MapComponentProps> = ({
       l.serviceType || '',
       JSON.stringify(l.wmsConfig || {}),
       JSON.stringify(l.xyzConfig || {}),
+      dataVersion,
       l.data?.features?.length || 0,
       JSON.stringify(l.filters || []),
       JSON.stringify(l.style || {}),
@@ -719,6 +734,7 @@ const MapComponentBase: React.FC<MapComponentProps> = ({
 
       // Clean up previous layer instance if needing recreation
       if (existingVector) {
+        existingVector.closePopup();
         map.removeLayer(existingVector);
         vectorLayersRef.current.delete(layer.id);
       }
@@ -796,9 +812,11 @@ const MapComponentBase: React.FC<MapComponentProps> = ({
               : undefined);
           const featureIndex = mappedIdx !== undefined ? mappedIdx : Math.max(0, layer.data.features.indexOf(feature));
 
-          // Bind popup lazily to avoid generating heavy HTML tables upfront
+          // Bind popup lazily resolving the latest layer & feature from layersRef to never show stale cached attributes
           leafletLayer.bindPopup(() => {
-            return createPopupContent(feature, layer, featureIndex);
+            const latestLayer = layersRef.current.find(l => l.id === layer.id) || layer;
+            const latestFeature = latestLayer.data?.features?.[featureIndex] || feature;
+            return createPopupContent(latestFeature, latestLayer, featureIndex);
           }, { 
             minWidth: 360,
             maxWidth: 460, 
