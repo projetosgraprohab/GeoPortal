@@ -47,7 +47,7 @@ export async function fetchPublicJson<T = any>(url: string, init?: RequestInit):
 }
 
 const STATIC_GESTOR_PASSCODE_SHA256 =
-  '298e30a8919b3bf2e941bb25837c8a8a37b794b97c5aaf59a2a9801a1e0a28893';
+  '298e30a8919b3bf2e941bb25837c8a8a37b794b97c5aaf59a2a9801a1e0a2889';
 
 async function computeSha256Hex(value: string): Promise<string> {
   const data = new TextEncoder().encode(value);
