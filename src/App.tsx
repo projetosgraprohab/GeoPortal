@@ -815,10 +815,8 @@ export default function App() {
         const stdKey = schemaProp.key;
         const sourceCol = mapping[stdKey];
 
-        if (sourceCol && uploadProps[sourceCol] !== undefined && uploadProps[sourceCol] !== null) {
-          standardProps[stdKey] = uploadProps[sourceCol];
-        } else if (uploadProps[stdKey] !== undefined && uploadProps[stdKey] !== null) {
-          standardProps[stdKey] = uploadProps[stdKey];
+        if (sourceCol) {
+          standardProps[stdKey] = uploadProps[sourceCol] !== undefined ? uploadProps[sourceCol] : null;
         } else {
           standardProps[stdKey] = null;
         }
