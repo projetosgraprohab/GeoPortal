@@ -1,10 +1,19 @@
 {
+  "updatedAt": 1798043030824,
   "camadas_fixas": [
     {
+      "id": "layer_1798042745878_z914",
       "nome": "Condominios Protocolados",
       "arquivo": "data/condominios_protocolados.geojson",
       "visivel": true,
       "opacity": 1,
+      "ignoreGlobalFilter": false,
+      "bbox": [
+        -51.45045397462106,
+        -24.317731464155,
+        -45.02923550268094,
+        -19.914847405278024
+      ],
       "popupVisibleFields": [],
       "popupFieldOrder": [
         "PROTOCOLO",
@@ -28,14 +37,22 @@
         "strokeOpacity": 0.9,
         "pointRadius": 7,
         "pointShape": "circle",
-        "smoothFactor": 2.5
+        "smoothFactor": 1.5
       }
     },
     {
+      "id": "layer_1798042746287_m0ra",
       "nome": "Loteamentos e Conj. Habitacionais",
       "arquivo": "data/loteamentos_e_conj_habitacionais.geojson",
       "visivel": true,
       "opacity": 1,
+      "ignoreGlobalFilter": false,
+      "bbox": [
+        -53.05994382801822,
+        -24.717933450437346,
+        -44.57960919731005,
+        -19.909089018976807
+      ],
       "popupVisibleFields": [],
       "popupFieldOrder": [
         "PROTOCOLO",
@@ -63,10 +80,18 @@
       }
     },
     {
+      "id": "layer_1798042746556_a4d9",
       "nome": "Condominios Dispensados",
       "arquivo": "data/condominios_dispensados.geojson",
       "visivel": true,
       "opacity": 1,
+      "ignoreGlobalFilter": false,
+      "bbox": [
+        -52.132253740201186,
+        -24.120800202848194,
+        -44.92579976863399,
+        -20.179049912111907
+      ],
       "popupVisibleFields": [],
       "popupFieldOrder": [
         "EXPEDIENTE DISPENSA",
@@ -89,14 +114,22 @@
         "strokeOpacity": 0.9,
         "pointRadius": 7,
         "pointShape": "circle",
-        "smoothFactor": 2.5
+        "smoothFactor": 1.5
       }
     },
     {
+      "id": "layer_1798042746801_bism",
       "nome": "Desmembramentos Dispensados",
       "arquivo": "data/desmembramentos_dispensados.geojson",
       "visivel": true,
       "opacity": 1,
+      "ignoreGlobalFilter": false,
+      "bbox": [
+        -51.5361922077743,
+        -24.511389866164368,
+        -44.963660823312374,
+        -19.93597196514301
+      ],
       "popupVisibleFields": [],
       "popupFieldOrder": [
         "EXPEDIENTE DISPENSA",
@@ -118,14 +151,22 @@
         "strokeOpacity": 0.9,
         "pointRadius": 7,
         "pointShape": "circle",
-        "smoothFactor": 2.5
+        "smoothFactor": 1.5
       }
     },
     {
+      "id": "layer_1798042746949_8nwu",
       "nome": "Desmembramentos Protocolados",
       "arquivo": "data/desmembramentos_protocolados.geojson",
       "visivel": true,
       "opacity": 1,
+      "ignoreGlobalFilter": false,
+      "bbox": [
+        -47.908056270556,
+        -23.4732578815234,
+        -46.3112728182291,
+        -20.538591856952
+      ],
       "popupVisibleFields": [],
       "popupFieldOrder": [
         "PROTOCOLO",
