@@ -7,7 +7,7 @@ import { createServer as createViteServer } from 'vite';
 
 // Precomputed SHA-256 digest of the default manager passcode (overridable via process.env.GESTOR_PASSWORD)
 const DEFAULT_GESTOR_PASSCODE_SHA256 =
-  '298e30a8919b3bf2e941bb25837c8a8a37b794b97c5aaf59a2a9801a1e0a28893';
+  '298e30a8919b3bf2e941bb25837c8a8a37b794b97c5aaf59a2a9801a1e0a2889';
 const GESTOR_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const activeGestorSessions = new Map<string, number>();
 
